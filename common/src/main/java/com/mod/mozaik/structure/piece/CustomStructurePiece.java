@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -40,7 +41,7 @@ public class CustomStructurePiece extends TemplateStructurePiece {
 	private final BlockPos originalPlacement;
 	private final BoundingBox originalBox;
 
-	public CustomStructurePiece(HolderLookup.Provider registries, StructureTemplateManager templateManager, BlockPos pos, VerticalPlacement verticalPlacement, Properties properties, Identifier location, Rotation rotation, Mirror mirror, BlockPos blockPos) {
+	public CustomStructurePiece(HolderGetter.Provider registries, StructureTemplateManager templateManager, BlockPos pos, VerticalPlacement verticalPlacement, Properties properties, Identifier location, Rotation rotation, Mirror mirror, BlockPos blockPos) {
 		super(ModStructurePieces.CUSTOM_STRUCTURE_PIECE.get(), 0, templateManager, location, location.toString(), makeSettings(registries, mirror, rotation, blockPos, properties), pos);
 		this.verticalPlacement = verticalPlacement;
 		this.properties = properties;
@@ -70,13 +71,13 @@ public class CustomStructurePiece extends TemplateStructurePiece {
 	}
 
 	private static StructurePlaceSettings makeSettings(HolderLookup.Provider registries, StructureTemplateManager templateManager, CompoundTag tag, Identifier location) {
-		StructureTemplate structuretemplate = templateManager.getOrCreate(location);
+		StructureTemplate structuretemplate = templateManager.getOrEmpty(location);
 		BlockPos blockpos = new BlockPos(structuretemplate.getSize().getX() / 2, 0, structuretemplate.getSize().getZ() / 2);
 		return makeSettings(registries, Mirror.valueOf(tag.getString("Mirror").orElseThrow()), Rotation.valueOf(tag.getString("Rotation").orElseThrow()), blockpos, Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, tag.get("Properties"))).getOrThrow());
 	}
 
-	private static StructurePlaceSettings makeSettings(HolderLookup.Provider registries, Mirror mirror, Rotation rotation, BlockPos pos, Properties properties) {
-		HolderLookup.RegistryLookup<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
+	private static StructurePlaceSettings makeSettings(HolderGetter.Provider registries, Mirror mirror, Rotation rotation, BlockPos pos, Properties properties) {
+		HolderGetter<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
 
 		StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
 				.setRotation(rotation)

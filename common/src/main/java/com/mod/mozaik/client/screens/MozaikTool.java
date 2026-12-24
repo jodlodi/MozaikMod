@@ -10,7 +10,6 @@ import com.mod.mozaik.reg.ResourceSupplier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
@@ -123,7 +122,7 @@ public enum MozaikTool implements StringRepresentable {
 	}
 
 	public static void playButtonClickSound(ResourceSupplier<SoundEvent> soundEvent) {
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(soundEvent.get()), 1.0F));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(soundEvent.get()), 1.0F, 1.0F));
 	}
 
 	public String asTranslationString() {

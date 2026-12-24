@@ -16,7 +16,7 @@ import org.jspecify.annotations.NullMarked;
 public abstract class TFSoundProvider extends SoundDefinitionsProvider {
 
 	protected TFSoundProvider(PackOutput output) {
-		super(output, Constants.MOD_ID);
+		super(output);
 	}
 
 	public void generateNewSoundWithSubtitle(ResourceSupplier<SoundEvent> event, String baseSoundDirectory, int numberOfSounds, String subtitle, float volume, float pitch) {

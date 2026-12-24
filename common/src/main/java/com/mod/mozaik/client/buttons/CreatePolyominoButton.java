@@ -9,6 +9,7 @@ import com.mod.mozaik.client.widgets.PolyominoWidget;
 import com.mod.mozaik.items.ShardItem;
 import com.mod.mozaik.polyomino.Tessera;
 import com.mod.mozaik.reg.ModSounds;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.Font;
@@ -45,13 +46,10 @@ public class CreatePolyominoButton extends ModButton {
 	@Override
 	public void onPress(InputWithModifiers inputWithModifiers) {
 		if (!this.canPress()) return;
-		Minecraft minecraft = Minecraft.getInstance();
-		MouseHandler mouse = minecraft.mouseHandler;
-		double x = mouse.xpos() * (double) minecraft.getWindow().getGuiScaledWidth() / (double) minecraft.getWindow().getScreenWidth();
-		double y = mouse.ypos() * (double) minecraft.getWindow().getGuiScaledHeight() / (double) minecraft.getWindow().getScreenHeight();
+		Vector2f mouseGridPos = MortarScreen.getMouseGridPos();
 
 		Vector2f center = PersonalPreferences.getShape().getGridCenter();
-		HeldPolyominoWidget widget = new HeldPolyominoWidget(this.screen, (int) (x - center.x * Tessera.TESSERA_SIZE), (int) (y - center.y * Tessera.TESSERA_SIZE), PersonalPreferences.getShape().copy());
+		HeldPolyominoWidget widget = new HeldPolyominoWidget(this.screen, (int) (mouseGridPos.x - center.x * Tessera.TESSERA_SIZE), (int) (mouseGridPos.y - center.y * Tessera.TESSERA_SIZE), PersonalPreferences.getShape().copy());
 		PersonalPreferences.setShape(this.screen, PersonalPreferences.getShape().rebuild(PersonalPreferences.getPrimaryColor()));
 
 		this.screen.carried.clear();
@@ -65,11 +63,11 @@ public class CreatePolyominoButton extends ModButton {
 	}
 
 	public static void playButtonClickSound(SoundManager soundManager, Holder<SoundEvent> soundEvent) {
-		soundManager.play(SimpleSoundInstance.forUI(soundEvent.value(), 1.0F, PersonalPreferences.getVolume()));
+		soundManager.play(SimpleSoundInstance.forUI(soundEvent, 1.0F, PersonalPreferences.getVolume()));
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		Vector2f center = PersonalPreferences.getShape().getGridCenter();
 
 		int color = this.canPress() ? -1 : 0x77777777;
@@ -91,7 +89,7 @@ public class CreatePolyominoButton extends ModButton {
 		);
 
 		if (this.isHovered()) {
-			this.extractTooltip(graphics, mouseX, mouseY);
+			this.extractTooltip(graphics, graphics.mouseX(), graphics.mouseY());
 		}
 
 		graphics.pose().pushMatrix();

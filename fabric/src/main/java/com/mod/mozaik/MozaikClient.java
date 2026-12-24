@@ -1,5 +1,6 @@
 package com.mod.mozaik;
 
+import com.mod.mozaik.client.CommonClient;
 import com.mod.mozaik.client.model.MozaikModelLoadingPlugin;
 import com.mod.mozaik.client.tooltips.ClientShardBagTooltip;
 import com.mod.mozaik.client.tooltips.PolyominoTooltip;
@@ -20,6 +21,7 @@ public class MozaikClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        CommonClient.init();
         ModelLoadingPlugin.register(new MozaikModelLoadingPlugin());
         registerClientNetworking();
         registerEvents();

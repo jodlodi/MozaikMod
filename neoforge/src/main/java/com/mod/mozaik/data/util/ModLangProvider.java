@@ -22,7 +22,7 @@ public abstract class ModLangProvider extends LanguageProvider {
 	public static final Map<String, String> AUTO_GENERATOR = new HashMap<>();
 
 	public ModLangProvider(PackOutput output) {
-		super(output, Constants.MOD_ID, "en_us");
+		super(output, "en_us");
 	}
 
 	@Override

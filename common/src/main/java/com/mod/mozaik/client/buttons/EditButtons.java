@@ -29,13 +29,13 @@ public class EditButtons extends ClickableButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractContents(graphics, mouseX, mouseY, partialTick);
+	protected void extractContents(GuiGraphicsExtractor graphics) {
+		super.extractContents(graphics);
 
 		if (this.isHovered()) {
 			graphics.setTooltipForNextFrame(Minecraft.getInstance().font, List.of(
 					Component.translatable(this.edition.asTranslationString())
-			), Optional.empty(), mouseX, mouseY);
+			), Optional.empty(), graphics.mouseX(), graphics.mouseY());
 		}
 	}
 

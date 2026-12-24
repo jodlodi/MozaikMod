@@ -7,7 +7,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -131,15 +131,15 @@ public class ClientShardBagTooltip implements ClientTooltipComponent {
 		boolean hasHighlight = itemVisualOrderIndex == this.contents.getSelectedItemIndex();
 		ItemStack item = shownItems.get(itemVisualOrderIndex).create();
 		if (hasHighlight) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, drawX, drawY, SLOT_SIZE, SLOT_SIZE);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, drawX, drawY, SLOT_SIZE, SLOT_SIZE);
 		} else {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_BACKGROUND_SPRITE, drawX, drawY, SLOT_SIZE, SLOT_SIZE);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_BACKGROUND_SPRITE, drawX, drawY, SLOT_SIZE, SLOT_SIZE);
 		}
 
 		graphics.item(item, drawX + SLOT_MARGIN, drawY + SLOT_MARGIN, slotIndex);
 		graphics.itemDecorations(font, item, drawX + SLOT_MARGIN, drawY + SLOT_MARGIN);
 		if (hasHighlight) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, drawX, drawY, SLOT_SIZE, SLOT_SIZE);
+			graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, drawX, drawY, SLOT_SIZE, SLOT_SIZE);
 		}
 	}
 
@@ -162,7 +162,7 @@ public class ClientShardBagTooltip implements ClientTooltipComponent {
 					y - 15,
 					DefaultTooltipPositioner.INSTANCE,
 					itemStack.get(DataComponents.TOOLTIP_STYLE),
-					false
+					0
 			);
 		}
 	}

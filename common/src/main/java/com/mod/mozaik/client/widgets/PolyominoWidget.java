@@ -6,6 +6,7 @@ import com.mod.mozaik.client.screens.MortarScreen;
 import com.mod.mozaik.polyomino.Polyomino;
 import com.mod.mozaik.polyomino.Tessera;
 import com.mod.mozaik.util.FlatDirection;
+import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;

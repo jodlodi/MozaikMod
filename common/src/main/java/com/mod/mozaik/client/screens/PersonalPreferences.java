@@ -327,11 +327,11 @@ public class PersonalPreferences {
 	}
 
 	public static int minMaterial(MortarScreen screen) {
-		return Mth.clamp(screen.getSortedMaterials().indexOf(INSTANCE.primaryColor) - 4, 0, screen.getSortedMaterials().size() - 9);
+		return Math.clamp(screen.getSortedMaterials().indexOf(INSTANCE.primaryColor) - 4, 0, screen.getSortedMaterials().size() - 9);
 	}
 
 	public static int minTemplate(MortarScreen screen) {
-		return Mth.clamp(screen.getSortedShapes().indexOf(INSTANCE.polyominoShape) - 4, 0, screen.getSortedShapes().size() - 9);
+		return Math.clamp(screen.getSortedShapes().indexOf(INSTANCE.polyominoShape) - 4, 0, screen.getSortedShapes().size() - 9);
 	}
 
 	public record Favourite(Optional<ResourceKey<ShardMaterial>> material,

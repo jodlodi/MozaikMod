@@ -22,7 +22,7 @@ public class ModelGen extends ModelProvider {
 	private final PackOutput.PathProvider models;
 
 	public ModelGen(PackOutput output) {
-		super(output, Constants.MOD_ID);
+		super(output);
 		this.blocks = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "blockstates");
 		this.items = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "items");
 		this.models = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models");

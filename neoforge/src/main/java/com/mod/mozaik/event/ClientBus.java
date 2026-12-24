@@ -22,20 +22,11 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 @EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT)
 public class ClientBus {
-	@SubscribeEvent
-	public static void registerScreens(RegisterMenuScreensEvent event) {
-		event.register(ModMenus.GLUE.get(), MortarScreen::new);
-	}
 
 	@SubscribeEvent
 	public static void registerTooltips(RegisterClientTooltipComponentFactoriesEvent event) {
 		event.register(ShardBagItem.ShardBagTooltip.class, ClientShardBagTooltip::new);
 		event.register(PolyominoItem.ShapeTooltip.class, PolyominoTooltip::new);
-	}
-
-	@SubscribeEvent
-	public static void registerDefinitions(RegisterBlockStateModels event) {
-		event.registerModel(MosaicStateModel.Unbaked.ID, MosaicStateModel.Unbaked.CODEC);
 	}
 
 	@SubscribeEvent

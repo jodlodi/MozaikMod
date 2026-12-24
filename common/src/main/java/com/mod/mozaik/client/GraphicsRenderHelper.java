@@ -4,7 +4,7 @@ import com.mod.mozaik.polyomino.ShardMaterial;
 import com.mod.mozaik.polyomino.Tessera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
@@ -41,7 +41,7 @@ public class GraphicsRenderHelper {
 	}
 
 	public void blit(Identifier texture, int u, int v, int width, int height, int textureWidth, int textureHeight, int color) {
-		this.graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, textureWidth, textureHeight, u, v, 0, 0, width, height, color);
+		this.graphics.blitSprite(GuiPipeline.TEXTURED, texture, textureWidth, textureHeight, u, v, 0, 0, width, height, color);
 	}
 
 	public void pushPop(Runnable runnable) {

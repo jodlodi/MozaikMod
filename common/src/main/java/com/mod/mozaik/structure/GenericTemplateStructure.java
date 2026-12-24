@@ -11,12 +11,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -81,7 +81,7 @@ public abstract class GenericTemplateStructure extends Structure {
 
 			Identifier location = this.selectTemplate(finalSetup, random);
 
-			StructureTemplate template = context.structureTemplateManager().getOrCreate(location);
+			StructureTemplate template = context.structureTemplateManager().getOrEmpty(location);
 			Rotation rotation = Util.getRandom(Rotation.values(), random);
 			Mirror mirror = Mirror.NONE;
 			BlockPos pivot = new BlockPos(template.getSize().getX() / 2, 0, template.getSize().getZ() / 2);
@@ -118,7 +118,7 @@ public abstract class GenericTemplateStructure extends Structure {
 		LevelHeightAccessor heightAccessor = context.heightAccessor();
 		RandomState randomState = context.randomState();
 		BlockPos center = boundingBox.getCenter();
-		int baseHeight = chunkGenerator.getBaseHeight(center.getX(), center.getZ(), finalSetup.placement().getHeightmap(), heightAccessor, randomState);
+		int baseHeight = chunkGenerator.getFirstFreeHeight(center.getX(), center.getZ(), finalSetup.placement().getHeightmap(), heightAccessor, randomState);
 		int suitableY = this.findSuitableY(random, chunkGenerator, finalSetup, properties.airPocket(), baseHeight, boundingBox.getYSpan(), boundingBox, heightAccessor, randomState);
 		if (finalSetup.placement == CustomStructurePiece.VerticalPlacement.ON_END_SURFACE && suitableY <= 20)
 			return Optional.empty();
@@ -151,26 +151,11 @@ public abstract class GenericTemplateStructure extends Structure {
 			default -> finalHeight = baseHeight + setup.depth.orElse(0);
 		}
 
-		List<BlockPos> list1 = ImmutableList.of(new BlockPos(boundingBox.minX(), 0, boundingBox.minZ()), new BlockPos(boundingBox.maxX(), 0, boundingBox.minZ()), new BlockPos(boundingBox.minX(), 0, boundingBox.maxZ()), new BlockPos(boundingBox.maxX(), 0, boundingBox.maxZ()));
-		List<NoiseColumn> list = list1.stream().map((blockPos) -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ(), heightAccessor, randomState)).toList();
+		List<BlockPos> list = ImmutableList.of(new BlockPos(boundingBox.minX(), 0, boundingBox.minZ()), new BlockPos(boundingBox.maxX(), 0, boundingBox.minZ()), new BlockPos(boundingBox.minX(), 0, boundingBox.maxZ()), new BlockPos(boundingBox.maxX(), 0, boundingBox.maxZ()));
 		Heightmap.Types types = setup.placement.getHeightmap();
 
-		int suitableY;
-		for (suitableY = finalHeight; suitableY > height; --suitableY) {
-			int i1 = 0;
-
-			for (NoiseColumn noisecolumn : list) {
-				BlockState blockstate = noisecolumn.getBlock(suitableY);
-				if (types.isOpaque().test(blockstate)) {
-					++i1;
-					if (i1 == 3) {
-						return suitableY;
-					}
-				}
-			}
-		}
-
-		return suitableY;
+		int[] tops = list.stream().mapToInt(p -> chunkGenerator.getFirstOccupiedHeight(p.getX(), p.getZ(), types, heightAccessor, randomState)).sorted().toArray(); // Added in 26.4.1, backport if needed.
+		return Math.min(finalHeight, tops[1]);
 	}
 
 	private static int getRandomWithinInterval(RandomSource randomSource, int min, int max) {

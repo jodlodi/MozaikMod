@@ -6,6 +6,7 @@ import com.mod.mozaik.client.screens.MortarScreen;
 import com.mod.mozaik.polyomino.Polyomino;
 import com.mod.mozaik.polyomino.ShardMaterial;
 import com.mod.mozaik.polyomino.Tessera;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.resources.ResourceKey;
@@ -139,16 +140,12 @@ public class HeldPolyominoWidget extends UnclickableWidget implements PhaseRende
 	}
 
 	private Vector2f offsetPos() {
-		Minecraft minecraft = Minecraft.getInstance();
-		MouseHandler mouse = Objects.requireNonNull(minecraft).mouseHandler;
-		float x = (float) mouse.xpos() * (float) minecraft.getWindow().getGuiScaledWidth() / (float) minecraft.getWindow().getScreenWidth();
-		float y = (float) mouse.ypos() * (float) minecraft.getWindow().getGuiScaledHeight() / (float) minecraft.getWindow().getScreenHeight();
-
+		Vector2f mouseGridPos = MortarScreen.getMouseGridPos();
 		Vector2f center = this.getPolyomino().getGridCenter();
 
 		return new Vector2f(
-				x + (Tessera.TESSERA_SIZE * 0.1F) + (-center.x * Tessera.TESSERA_SIZE),
-				y + (Tessera.TESSERA_SIZE * 0.1F) + (-center.y * Tessera.TESSERA_SIZE)
+				mouseGridPos.x + (Tessera.TESSERA_SIZE * 0.1F) + (-center.x * Tessera.TESSERA_SIZE),
+				mouseGridPos.y + (Tessera.TESSERA_SIZE * 0.1F) + (-center.y * Tessera.TESSERA_SIZE)
 		);
 	}
 

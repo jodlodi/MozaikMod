@@ -8,9 +8,10 @@
         "${mod_author}"
     ],
     "contact": {
-        "homepage": "https://fabricmc.net/",
-        "sources": "https://github.com/FabricMC/fabric-mod-mod"
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/mozaik/",
+        "sources": "https://github.com/jodlodi/MozaikMod/"
     },
+    "accessWidener": "mozaik.classtweaker",
     "license": "${license}",
     "icon": "mozaik_icon.png",
     "environment": "*",

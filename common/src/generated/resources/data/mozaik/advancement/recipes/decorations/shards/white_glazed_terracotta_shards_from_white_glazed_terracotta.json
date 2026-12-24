@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "mozaik:shards/white_glazed_terracotta_shards_from_white_glazed_terracotta"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_white_glazed_terracotta": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:white_glazed_terracotta"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_white_glazed_terracotta"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mozaik:shards/white_glazed_terracotta_shards_from_white_glazed_terracotta"
+    ]
+  }
+}

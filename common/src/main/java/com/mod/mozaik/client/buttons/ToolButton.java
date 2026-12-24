@@ -7,7 +7,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,8 +28,8 @@ public class ToolButton extends SpriteButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractContents(graphics, mouseX, mouseY, partialTick);
+	protected void extractContents(GuiGraphicsExtractor graphics) {
+		super.extractContents(graphics);
 
 		if (PersonalPreferences.getToolButtonHotkey().get()) {
 			this.hotkey(graphics, Minecraft.getInstance().font, this.getX(), this.getY(), Component.empty().append(this.tool.getKeyMapping().getTranslatedKeyMessage()));
@@ -47,7 +46,7 @@ public class ToolButton extends SpriteButton {
 			}
 
 			list.add(Component.translatable(SHORTCUT, Component.empty().append(this.tool.getKeyMapping().getTranslatedKeyMessage()).withStyle(ChatFormatting.AQUA)));
-			graphics.setTooltipForNextFrame(Minecraft.getInstance().font, list, Optional.empty(), mouseX, mouseY);
+			graphics.setTooltipForNextFrame(Minecraft.getInstance().font, list, Optional.empty(), graphics.mouseX(), graphics.mouseY());
 		}
 	}
 

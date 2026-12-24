@@ -7,10 +7,8 @@
     "ServerPlayerAccessor"
   ],
   "client": [
-    "AbstractContainerScreenMixin",
     "ClientAdvancementsAccessor",
-    "ConditionalItemModelPropertiesMixin",
-    "ItemModelsMixin"
+    "SlotWidgetMixin"
   ],
   "server": [],
   "injectors": {

@@ -5,7 +5,7 @@ import com.mod.mozaik.client.PhaseRenderable;
 import com.mod.mozaik.client.screens.MortarScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector2i;
@@ -25,12 +25,12 @@ public abstract class SpriteButton extends ModButton implements PhaseRenderable 
 
 	protected Identifier getTexture() {
 		if (this.isPressed()) return this.spriteSet.pressed();
-		return this.isHoveredOrFocused() ? this.spriteSet.hover() : this.spriteSet.normal();
+		return this.isHovered() || this.isFocused() ? this.spriteSet.hover() : this.spriteSet.normal();
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, this.getTexture(), this.getX(), this.getY(), 0, 0, this.getWidth(), this.getHeight(), this.getWidth(), this.getHeight());
+	protected void extractContents(GuiGraphicsExtractor graphics) {
+		graphics.blit(GuiPipeline.TEXTURED, this.getTexture(), this.getX(), this.getY(), 0, 0, this.getWidth(), this.getHeight(), this.getWidth(), this.getHeight());
 	}
 
 	@Override

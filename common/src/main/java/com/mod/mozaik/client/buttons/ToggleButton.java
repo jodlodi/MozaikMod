@@ -7,7 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector2i;
@@ -52,8 +52,8 @@ public class ToggleButton extends ModButton implements PhaseRenderable {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, this.getTexture(), this.getX(), this.getY(), 0, 0, SpriteButton.SpriteSet.TOGGLE.width(), this.getHeight(), SpriteButton.SpriteSet.TOGGLE.width(), this.getHeight());
+	protected void extractContents(GuiGraphicsExtractor graphics) {
+		graphics.blit(GuiPipeline.TEXTURED, this.getTexture(), this.getX(), this.getY(), 0, 0, SpriteButton.SpriteSet.TOGGLE.width(), this.getHeight(), SpriteButton.SpriteSet.TOGGLE.width(), this.getHeight());
 
 		int color = this.isHovered() ? 0xFFFFFFFF : 0xFFD0D0D0;
 

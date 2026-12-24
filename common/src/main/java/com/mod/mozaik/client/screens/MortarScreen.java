@@ -24,6 +24,7 @@ import com.mod.mozaik.reg.ResourceSupplier;
 import com.mod.mozaik.util.FlatDirection;
 import com.mod.mozaik.util.IMozaikKeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
@@ -31,6 +32,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.Renderable;
@@ -43,7 +45,6 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientAdvancements;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -123,7 +124,7 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 		}
 		CreativeModeTab tab = ModTabs.TAB.get();
 		if (tab.getDisplayItems().isEmpty()) {
-			tab.buildContents(new CreativeModeTab.ItemDisplayParameters(Minecraft.getInstance().getConnection().enabledFeatures(), true, this.menu.getShardSource().getPlayer().level().registryAccess()));
+			tab.buildContents(new CreativeModeTab.ItemDisplayParameters(Objects.requireNonNull(Minecraft.getInstance().getConnection()).enabledFeatures(), true, this.menu.getShardSource().getPlayer().level().registryAccess()));
 		}
 		if (tabStacks.isEmpty()) tabStacks = tab.getDisplayItems();
 	}
@@ -221,11 +222,6 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 		this.tool = tool;
 	}
 
-	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
-
-	}
-
 	public List<PolyominoWidget> getPolyomino() {
 		return this.polyomino;
 	}
@@ -287,12 +283,9 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 
 		for (int i = 1; i <= 9; ++i) {
 			if (IMozaikKeyMapping.matches(ModKeyMappings.FAVOURITE.pick(i), event)) {
-				Minecraft minecraft = Minecraft.getInstance();
-				MouseHandler mouse = Objects.requireNonNull(minecraft).mouseHandler;
-				float mouseX = (float) mouse.xpos() * (float) minecraft.getWindow().getGuiScaledWidth() / (float) minecraft.getWindow().getScreenWidth();
-				float mouseY = (float) mouse.ypos() * (float) minecraft.getWindow().getGuiScaledHeight() / (float) minecraft.getWindow().getScreenHeight();
+				Vector2f mouseGridPos = MortarScreen.getMouseGridPos();
 
-				Optional<GuiEventListener> child = this.getChildAt(mouseX, mouseY);
+				Optional<GuiEventListener> child = this.getChildAt(mouseGridPos.x, mouseGridPos.y);
 				if (child.isPresent()) {
 					if (child.get() instanceof MaterialButton materialWidget) {
 						if (PersonalPreferences.getFavourite(i - 1).material().orElse(null) == materialWidget.getMaterial()) {
@@ -320,11 +313,8 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 				PersonalPreferences.setShape(this, PolyominoShape.tryBuild(template, material).orElseThrow());
 
 				if (this.carried.isEmpty()) {
-					double x = mouse.xpos() * (double) minecraft.getWindow().getGuiScaledWidth() / (double) minecraft.getWindow().getScreenWidth();
-					double y = mouse.ypos() * (double) minecraft.getWindow().getGuiScaledHeight() / (double) minecraft.getWindow().getScreenHeight();
-
 					Vector2f center = PersonalPreferences.getShape().getGridCenter();
-					HeldPolyominoWidget widget = new HeldPolyominoWidget(this, (int) (x - center.x * Tessera.TESSERA_SIZE), (int) (y - center.y * Tessera.TESSERA_SIZE), PersonalPreferences.getShape().copy());
+					HeldPolyominoWidget widget = new HeldPolyominoWidget(this, (int) (mouseGridPos.x - center.x * Tessera.TESSERA_SIZE), (int) (mouseGridPos.y - center.y * Tessera.TESSERA_SIZE), PersonalPreferences.getShape().copy());
 
 					this.carried.clear();
 					this.carried.add(this.addRenderableWidget(widget));
@@ -425,13 +415,9 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 		}
 
 		if (event.button() == MIDDLE_CLICK && this.carried.isEmpty()) {
-			Minecraft minecraft = Minecraft.getInstance();
-			MouseHandler mouse = Objects.requireNonNull(minecraft).mouseHandler;
-			double x = mouse.xpos() * (double) minecraft.getWindow().getGuiScaledWidth() / (double) minecraft.getWindow().getScreenWidth();
-			double y = mouse.ypos() * (double) minecraft.getWindow().getGuiScaledHeight() / (double) minecraft.getWindow().getScreenHeight();
-
+			Vector2f mouseGridPos = getMouseGridPos();
 			Vector2f center = PersonalPreferences.getShape().getGridCenter();
-			HeldPolyominoWidget widget = new HeldPolyominoWidget(this, (int) (x - center.x * Tessera.TESSERA_SIZE), (int) (y - center.y * Tessera.TESSERA_SIZE), PersonalPreferences.getShape().copy());
+			HeldPolyominoWidget widget = new HeldPolyominoWidget(this, (int) (mouseGridPos.x - center.x * Tessera.TESSERA_SIZE), (int) (mouseGridPos.y - center.y * Tessera.TESSERA_SIZE), PersonalPreferences.getShape().copy());
 
 			this.carried.clear();
 			this.carried.add(this.addRenderableWidget(widget));
@@ -526,18 +512,26 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 
 	public Vector2i getGridForTaking() {
 		if (this.mode == Mode.SETTINGS) return new Vector2i(-16, -16);
-
-		Minecraft minecraft = Minecraft.getInstance();
-		MouseHandler mouse = Objects.requireNonNull(minecraft).mouseHandler;
-		float mouseX = (float) mouse.xpos() * (float) minecraft.getWindow().getGuiScaledWidth() / (float) minecraft.getWindow().getScreenWidth();
-		float mouseY = (float) mouse.ypos() * (float) minecraft.getWindow().getGuiScaledHeight() / (float) minecraft.getWindow().getScreenHeight();
+		Vector2f mousePos = getMouseGridPos();
 
 		int gridX = this.leftPos + GRID_START.x;
 		int gridY = this.topPos + GRID_START.y;
 
-		int x = (int) (mouseX - gridX) / Tessera.TESSERA_SIZE;
-		int y = (int) (mouseY - gridY) / Tessera.TESSERA_SIZE;
+		int x = (int) (mousePos.x - gridX) / Tessera.TESSERA_SIZE;
+		int y = (int) (mousePos.y - gridY) / Tessera.TESSERA_SIZE;
 		return new Vector2i(x, y);
+	}
+
+	public static Vector2f getMouseGridPos() {
+		Minecraft minecraft = Minecraft.getInstance();
+		Window window = minecraft.getWindow();
+		MouseHandler mouse = minecraft.mouseHandler;
+		return new Vector2f((float) mouse.getScaledXPos(window), (float) mouse.getScaledYPos(window));
+	}
+
+	@Override
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
+
 	}
 
 	public Vector2i getGridPos(Vector2i target) {
@@ -700,6 +694,11 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 	}
 
 	@Override
+	protected void updateSlotWidgets() {
+
+	}
+
+	@Override
 	protected void containerTick() {
 		super.containerTick();
 		List<HeldPolyominoWidget> wrong = new ArrayList<>();
@@ -713,11 +712,11 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphicsExtractor, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor graphicsExtractor) {
 		GraphicsRenderHelper graphics = new GraphicsRenderHelper(graphicsExtractor);
 		this.renderNeighbourTessera(graphicsExtractor);
 		this.renderableWidgets.forEach(renderable -> renderable.renderBelowItems(graphics));
-		super.extractRenderState(graphicsExtractor, mouseX, mouseY, partialTick);
+		super.extractRenderState(graphicsExtractor);
 		this.renderSelection(graphicsExtractor);
 		this.renderableWidgets.forEach(renderable -> renderable.renderAboveItems(graphics));
 		this.renderableWidgets.forEach(renderable -> renderable.renderOnTop(graphics));
@@ -735,7 +734,7 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 					if (rX == square.x && rY == square.y) {
 						graphicsExtractor.setTooltipForNextFrame(Minecraft.getInstance().font, List.of(
 								new ItemStack(ShardItem.SHARDS.get(widget.getPlacedPolyomino().polyomino().material()), 1).getHoverName()
-						), Optional.empty(), mouseX, mouseY);
+						), Optional.empty(), graphicsExtractor.mouseX(), graphicsExtractor.mouseY());
 						return;
 					}
 				}
@@ -950,6 +949,7 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 
 		if (!this.getSortedShapes().isEmpty()) {
 			this.addRenderableWidget(new ClickableButton(this, SHAPE_BAR_UP, SpriteButton.SpriteSet.UP_ARROW) {
+
 				@Override
 				public void onUnblockedPress(InputWithModifiers inputWithModifiers) {
 					templateUpBy(inputWithModifiers.hasShiftDown() ? MortarScreen.this.getSortedShapes().size() : 9);
@@ -1026,14 +1026,14 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 	}
 
 	@Override
-	public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		int xo = (this.width - this.imageWidth) / 2;
 		int yo = (this.height - this.imageHeight) / 2;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, this.mode.getTexture(), xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, this.mode.getTexture(), xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
 
 		if (this.mode == Mode.SETTINGS) return;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, this.menu.getTexture(), xo + GRID_START.x, yo + GRID_START.y, 0.0F, 0.0F, 160, 160, 160, 160);
+		graphics.blit(GuiPipeline.TEXTURED, this.menu.getTexture(), xo + GRID_START.x, yo + GRID_START.y, 0.0F, 0.0F, 160, 160, 160, 160);
 
 		this.menu.getMap().forEach((flatDirection, mosaic) -> {
 			int u = flatDirection.getRelativeX() * Tessera.TESSERA_SIZE;
@@ -1049,7 +1049,7 @@ public class MortarScreen extends AbstractContainerScreen<MortarMenu> {
 			int ySet = v < 0 ? v : (v > 0 ? 160 : 0);
 
 			graphics.blit(
-					RenderPipelines.GUI_TEXTURED,
+					GuiPipeline.TEXTURED,
 					mosaic.texture(),
 					xo + GRID_START.x + xSet,
 					yo + GRID_START.y + ySet,

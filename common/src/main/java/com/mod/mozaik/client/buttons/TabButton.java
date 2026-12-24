@@ -11,7 +11,6 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import org.joml.Vector2i;
 import org.jspecify.annotations.NullMarked;
 
@@ -43,15 +42,15 @@ public class TabButton extends ModButton {
 	}
 
 	public static void playButtonClickSound(SoundManager soundManager, Holder<SoundEvent> soundEvent) {
-		soundManager.play(SimpleSoundInstance.forUI(soundEvent.value(), 1.0F, PersonalPreferences.getVolume()));
+		soundManager.play(SimpleSoundInstance.forUI(soundEvent, 1.0F, PersonalPreferences.getVolume()));
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		if (this.isHovered()) {
 			graphics.setTooltipForNextFrame(Minecraft.getInstance().font, List.of(
 					Component.translatable(this.mode.asTranslationString())
-			), Optional.empty(), mouseX, mouseY);
+			), Optional.empty(), graphics.mouseX(), graphics.mouseY());
 		}
 	}
 

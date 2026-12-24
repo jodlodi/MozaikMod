@@ -12,7 +12,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Holder;
@@ -44,7 +44,7 @@ public class MaterialButton extends AbstractMaterialButton {
 	}
 
 	public static void playButtonClickSound(SoundManager soundManager, Holder<SoundEvent> soundEvent) {
-		soundManager.play(SimpleSoundInstance.forUI(soundEvent.value(), 1.0F, PersonalPreferences.getVolume()));
+		soundManager.play(SimpleSoundInstance.forUI(soundEvent, 1.0F, PersonalPreferences.getVolume()));
 	}
 
 	@Override
@@ -63,14 +63,14 @@ public class MaterialButton extends AbstractMaterialButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractContents(graphics, mouseX, mouseY, partialTick);
+	protected void extractContents(GuiGraphicsExtractor graphics) {
+		super.extractContents(graphics);
 		if (PersonalPreferences.getPrimaryColor() == this.getMaterial()) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, Constants.prefix("textures/gui/container/frame.png"), this.getX() - 1, this.getY() - 1, 0, 0, 18, 18, 18, 18);
+			graphics.blit(GuiPipeline.TEXTURED, Constants.prefix("textures/gui/container/frame.png"), this.getX() - 1, this.getY() - 1, 0, 0, 18, 18, 18, 18);
 		}
 		for (int i = 1; i <= 9; i++) {
 			if (PersonalPreferences.getFavourite(i - 1).material().orElse(null) == this.getMaterial()) {
-				graphics.blit(RenderPipelines.GUI_TEXTURED, Constants.prefix("textures/gui/container/favourite.png"), this.getX() - 1, this.getY() - 1, 0, 0, 18, 18, 18, 18);
+				graphics.blit(GuiPipeline.TEXTURED, Constants.prefix("textures/gui/container/favourite.png"), this.getX() - 1, this.getY() - 1, 0, 0, 18, 18, 18, 18);
 			}
 		}
 	}

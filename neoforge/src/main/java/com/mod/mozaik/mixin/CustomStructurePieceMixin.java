@@ -37,7 +37,7 @@ public abstract class CustomStructurePieceMixin extends TemplateStructurePiece i
 	}
 
 	@Override
-	public int getGroundLevelDelta() {
+	public int getBeardifierGroundLevelDelta() {
 		return this.properties.groundLevelDelta();
 	}
 }

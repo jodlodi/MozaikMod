@@ -7,9 +7,10 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ColorCollection;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.NullMarked;
 
@@ -27,7 +28,7 @@ public class ModBlocks {
 	};
 
 	public static final ColorCollection<ResourceSupplier<MortarBlock>> MORTARS = registerColoredBlocks("mortar", Services.MODLOADER::mortarBlock, () ->
-			BlockBehaviour.Properties.of().strength(4.0F, 6.0F).sound(SoundType.CALCITE).isViewBlocking(NEAR_PLANE_INTERSECTS_OUTLINE).isSuffocating(ModBlocks::always)
+			BlockBehaviour.Properties.of().strength(4.0F, 6.0F).sound(BlockSoundSets.CALCITE).isViewBlocking(NEAR_PLANE_INTERSECTS_OUTLINE).isSuffocating(ModBlocks::always)
 	);
 
 	public static void init() {
@@ -46,7 +47,7 @@ public class ModBlocks {
 		return ColorCollection.zipMap(
 				ColorCollection.VALUES,
 				ColorCollection.prefixWithColor(ColorCollection.create(baseName)),
-				(color, id) -> registerBlock(id, gennedProperties -> block.apply(color, gennedProperties.mapColor(color)), properties)
+				(color, id) -> registerBlock(id, gennedProperties -> block.apply(color, gennedProperties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color))), properties)
 		);
 	}
 }

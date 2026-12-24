@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class AtlasGen extends SpriteSourceProvider {
 	public AtlasGen(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-		super(output, lookupProvider, Constants.MOD_ID);
+		super(output, lookupProvider);
 	}
 
 	@Override

@@ -294,7 +294,12 @@ public class ModRecipeProvider extends VanillaRecipeProvider {
 	}
 
 	protected void shard(ResourceSupplier<ShardMaterial> material, ItemLike source, int count) {
-		this.stonecutterResultFromBase(RecipeCategory.DECORATIONS, ShardItem.SHARDS.get(ModShardMaterials.ofMaterial(material)), source, count);
+		//this.stonecutterResultFromBase(RecipeCategory.DECORATIONS, ShardItem.SHARDS.get(ModShardMaterials.ofMaterial(material)), source, count);
+
+		SingleItemRecipeBuilder
+				.stonecutting(Ingredient.of(source), RecipeCategory.DECORATIONS, ShardItem.SHARDS.get(ModShardMaterials.ofMaterial(material)), count)
+				.unlockedBy(getHasName(source), this.has(source))
+				.save(this.output, this.defaultId(material.id(), "shards/", "_shards_from_" + getItemName(source)));
 	}
 
 	protected void mortar(DyeColor color) {
@@ -315,6 +320,14 @@ public class ModRecipeProvider extends VanillaRecipeProvider {
 	}
 
 	public <T extends Item> ResourceKey<Recipe<?>> defaultId(ResourceSupplier<T> result, String suffix) {
-		return ResourceKey.create(Registries.RECIPE, result.id().withSuffix(suffix));
+		return defaultId(result.id(), suffix);
+	}
+
+	public ResourceKey<Recipe<?>> defaultId(Identifier result, String suffix) {
+		return ResourceKey.create(Registries.RECIPE, result.withSuffix(suffix));
+	}
+
+	public ResourceKey<Recipe<?>> defaultId(Identifier result, String prefix, String suffix) {
+		return ResourceKey.create(Registries.RECIPE, result.withPrefix(prefix).withSuffix(suffix));
 	}
 }

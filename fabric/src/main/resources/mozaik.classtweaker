@@ -1,0 +1,4 @@
+classTweaker v1 official
+
+accessible field net/minecraft/client/gui/components/inventory/SlotWidget itemSlotMouseAction Lnet/minecraft/client/gui/ItemSlotMouseAction;
+mutable field net/minecraft/client/gui/components/inventory/SlotWidget itemSlotMouseAction Lnet/minecraft/client/gui/ItemSlotMouseAction;

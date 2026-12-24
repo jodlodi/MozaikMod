@@ -5,9 +5,9 @@ import com.mod.mozaik.client.screens.MortarScreen;
 import com.mod.mozaik.polyomino.ShardMaterial;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -28,11 +28,11 @@ public abstract class AbstractMaterialButton extends ModButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		this.renderMaterial(graphics);
 
 		if (this.tooltip && this.isHovered()) {
-			this.extractTooltip(graphics, mouseX, mouseY);
+			this.extractTooltip(graphics, graphics.mouseX(), graphics.mouseY());
 		}
 	}
 
@@ -46,7 +46,7 @@ public abstract class AbstractMaterialButton extends ModButton {
 			if (count == 0) color = 0x44777777;
 		}
 
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getMaterialTexture(), 16, 16, 0, 0, x, y, 16, 16, color);
+		graphics.blitSprite(GuiPipeline.TEXTURED, this.getMaterialTexture(), 16, 16, 0, 0, x, y, 16, 16, color);
 	}
 
 	protected Identifier getMaterialTexture() {
